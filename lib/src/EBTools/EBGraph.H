@@ -399,6 +399,9 @@ private:
   ///
   IntVectSet* m_multiIVS;
 
+  /// True if m_multiIVS holds at least one cell. Set on every insertion and cleared when the set is rebuilt.
+  bool m_hasMultiValued;
+
   static bool s_verbose;
 
   //mutable because it gets built when needed
