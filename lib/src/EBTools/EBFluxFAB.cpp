@@ -136,6 +136,7 @@ EBFluxFAB::EBFluxFAB()
 // ---------------------------------------------------------
 EBFluxFAB::EBFluxFAB(const EBISBox& a_ebisBox,
                      const Box& a_region, int a_nComp)
+  : m_ebisBox(a_ebisBox)
 {
   setDefaultValues();
   define(a_ebisBox, a_region, a_nComp);

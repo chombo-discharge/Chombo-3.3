@@ -196,6 +196,7 @@ template <class T> inline
 BaseEBFaceFAB<T>::BaseEBFaceFAB(const EBISBox& a_ebisBox,
                                 const Box& a_region,
                                 int a_iDir, int a_nComp)
+  : m_ebisBox(a_ebisBox)
 {
   setDefaultValues();
   define(a_ebisBox, a_region, a_iDir, a_nComp);

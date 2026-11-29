@@ -449,9 +449,9 @@ EBISBox& EBISBox::operator=(const EBISBox& a_ebiin)
 }
 /*******************************/
 EBISBox::EBISBox(const EBISBox& a_ebiin)
+  : m_graph(a_ebiin.m_graph),
+    m_data(a_ebiin.m_data)
 {
-  m_graph = a_ebiin.m_graph;
-  m_data  = a_ebiin.m_data;
 }
 /*******************************/
 const EBGraph& EBISBox::
