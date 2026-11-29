@@ -50,15 +50,7 @@ LevelData<T>::LevelData(const DisjointBoxLayout& dp, int comps, const IntVect& g
   this->m_boxLayout = dp;
   this->m_comps = comps;
   this->m_isdefined = true;
-  //no need for exchange copier if no ghost
-  if(m_ghost != IntVect::Zero)
-    {
-#if 0
-      m_exchangeCopier.define(m_disjointBoxLayout, m_disjointBoxLayout, m_ghost, true);
-#else
-      m_exchangeCopier.exchangeDefine(m_disjointBoxLayout, m_ghost);
-#endif
-    }
+  // The exchange copier is defined on the first exchange, see exchange(const Interval&) and exchangeCopier().
 
   if (!dp.isClosed())
     {
@@ -108,18 +100,7 @@ void LevelData<T>::define(const DisjointBoxLayout& dp, int comps, const IntVect&
 
   m_disjointBoxLayout = dp;
   m_ghost = ghost;
-  //no need for exchange copier if no ghost
-  //do not do this if it is periodic because bad things can happen
-  //with large number of ghost cells.
-  bool periodic = m_disjointBoxLayout.physDomain().isPeriodic();
-  if((m_ghost != IntVect::Zero) && !periodic)
-    {
-#if 0
-      m_exchangeCopier.define(m_disjointBoxLayout, m_disjointBoxLayout, m_ghost, true);
-#else
-      m_exchangeCopier.exchangeDefine(m_disjointBoxLayout, m_ghost);
-#endif      
-    }
+  // The exchange copier is defined on the first exchange, see exchange(const Interval&) and exchangeCopier().
 
   // Interval interval(0, comps-1);
   this->allocateGhostVector(a_factory, ghost);
@@ -147,15 +128,7 @@ void LevelData<T>::define(const LevelData<T>& da,  const DataFactory<T> & a_fact
 
   m_ghost     = da.m_ghost;
 
-  //no need for exchange copier if no ghost
-  if(m_ghost != IntVect::Zero)
-    {
-#if 0
-      m_exchangeCopier.define(m_disjointBoxLayout, m_disjointBoxLayout, m_ghost, true);
-#else
-      m_exchangeCopier.exchangeDefine(m_disjointBoxLayout, m_ghost);
-#endif            
-    }
+  // The exchange copier is defined on the first exchange, see exchange(const Interval&) and exchangeCopier().
   this->allocateGhostVector(a_factory, m_ghost);
   da.copyTo(*this);
 }
@@ -194,15 +167,7 @@ void LevelData<T>::define(const LevelData<T>& da, const Interval& comps,
   this->m_comps = comps.size();
 
   m_ghost = da.m_ghost;
-  //no need for exchange copier if no ghost
-  if(m_ghost != IntVect::Zero)
-    {
-#if 0
-      m_exchangeCopier.define(m_disjointBoxLayout, m_disjointBoxLayout, m_ghost, true);
-#else
-      m_exchangeCopier.exchangeDefine(m_disjointBoxLayout, m_ghost);
-#endif                  
-    }
+  // The exchange copier is defined on the first exchange, see exchange(const Interval&) and exchangeCopier().
 
   Interval dest(0, this->m_comps-1);
 
@@ -598,9 +563,7 @@ template<class T>
 const Copier& LevelData<T>::exchangeCopier()
 {
   CH_TIME("exchangeCopier");
-  // Same lazy define as exchange(const Interval&).  The constructor and define()
-  // already build this for every ghosted LevelData, so this normally just hands
-  // back what is there.
+  // Same lazy define as exchange(const Interval&).
   if (!m_exchangeCopier.isDefined())
     {
       m_exchangeCopier.exchangeDefine(m_disjointBoxLayout, m_ghost);
