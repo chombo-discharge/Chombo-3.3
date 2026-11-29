@@ -55,10 +55,15 @@ VCAggStencil::
 cachePhi(const EBCellFAB& a_phi) const
 {
   CH_TIME("VCAggStencil::cachePhi");
-  Vector<const Real*> dataPtrsPhi(a_phi.numDataTypes());
+  const int numtypephi = a_phi.numDataTypes();
+  if (numtypephi > s_maxDataTypes)
+    {
+      MayDay::Error("VCAggStencil::cachePhi - data has more data types than s_maxDataTypes");
+    }
+  const Real* dataPtrsPhi[s_maxDataTypes];
   for (int ivar = 0; ivar < a_phi.nComp(); ivar++)
     {
-      for (int ivec = 0; ivec < dataPtrsPhi.size(); ivec++)
+      for (int ivec = 0; ivec < numtypephi; ivec++)
         {
           dataPtrsPhi[ivec] = a_phi.dataPtr(ivec, ivar);
         }
@@ -76,10 +81,15 @@ VCAggStencil::
 uncachePhi(EBCellFAB& a_phi) const
 {
   CH_TIME("VCAggSten::uncache");
-  Vector<Real*> dataPtrsPhi(a_phi.numDataTypes());
+  const int numtypephi = a_phi.numDataTypes();
+  if (numtypephi > s_maxDataTypes)
+    {
+      MayDay::Error("VCAggStencil::uncachePhi - data has more data types than s_maxDataTypes");
+    }
+  Real* dataPtrsPhi[s_maxDataTypes];
   for (int ivar = 0; ivar < a_phi.nComp(); ivar++)
     {
-      for (int ivec = 0; ivec < dataPtrsPhi.size(); ivec++)
+      for (int ivec = 0; ivec < numtypephi; ivec++)
         {
           dataPtrsPhi[ivec] = a_phi.dataPtr(ivec, ivar);
         }
@@ -109,15 +119,19 @@ relax(EBCellFAB              & a_phi,
   const int numtyperel = a_relCoef.numDataTypes();
   const int numtypealp = a_alphaWt.numDataTypes();
   
-  Vector<const Real*> dataPtrsRhs(numtyperhs);
-  Vector<const Real*> dataPtrsRel(numtyperel);
-  Vector<const Real*> dataPtrsAlp(numtypealp);
+  if (numtyperhs > s_maxDataTypes || numtypephi > s_maxDataTypes || numtyperel > s_maxDataTypes || numtypealp > s_maxDataTypes)
+    {
+      MayDay::Error("VCAggStencil::relax - data has more data types than s_maxDataTypes");
+    }
+  const Real* dataPtrsRhs[s_maxDataTypes];
+  const Real* dataPtrsRel[s_maxDataTypes];
+  const Real* dataPtrsAlp[s_maxDataTypes];
   //phi is the source (what the stencil gets applied to)
   //and the destination (where the answer goes).   For the 
   //source, we need  the variable to be zero because the stencil
   //variable is taken into account in aggstencil
-  Vector<const Real*> dataPtrsSrc(numtypephi);
-  Vector<Real*>       dataPtrsDst(numtypephi);
+  const Real* dataPtrsSrc[s_maxDataTypes];
+  Real*       dataPtrsDst[s_maxDataTypes];
   int varDst = a_varDest;
   int varSrc = 0;  //stencil variable taken into account in aggstencil
   for (int ivec = 0; ivec < numtyperhs; ivec++)
@@ -211,9 +225,13 @@ apply(EBCellFAB              & a_lph,
   const int numtypephi = a_phi.numDataTypes();
   const int numtypealp = a_alp.numDataTypes();
   
-  Vector<      Real*> dataPtrsLph(numtypelph);
-  Vector<const Real*> dataPtrsPhi(numtypephi);
-  Vector<const Real*> dataPtrsAlp(numtypealp);
+  if (numtypelph > s_maxDataTypes || numtypephi > s_maxDataTypes || numtypealp > s_maxDataTypes)
+    {
+      MayDay::Error("VCAggStencil::apply - data has more data types than s_maxDataTypes");
+    }
+  Real*       dataPtrsLph[s_maxDataTypes];
+  const Real* dataPtrsPhi[s_maxDataTypes];
+  const Real* dataPtrsAlp[s_maxDataTypes];
   //no stencils here so everything is on the same var
   for (int ivec = 0; ivec < numtypelph; ivec++)
     {
