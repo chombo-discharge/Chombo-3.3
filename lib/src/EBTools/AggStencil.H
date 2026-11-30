@@ -17,6 +17,7 @@
 #include "REAL.H"
 #include "CH_Timer.H"
 #include "RefCountedPtr.H"
+#include "MayDay.H"
 #include "NamespaceHeader.H"
 
 /// Aggregated stencil
@@ -91,6 +92,9 @@ public:
   typedef Vector<pair<access_t, Real> > stencil_t;
 
 protected:
+
+  /// Largest numDataTypes() of the data that the stencil reads or writes; the size of the data pointer arrays.
+  static const int s_maxDataTypes = 2;
 
   int m_destVar;
   Vector<stencil_t>   m_ebstencil;

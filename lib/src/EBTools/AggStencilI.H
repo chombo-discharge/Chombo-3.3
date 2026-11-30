@@ -68,8 +68,12 @@ apply(dstData_t       & a_lph,
   CH_TIME("AggSten::apply");
   const int numtypelph = a_lph.numDataTypes();
   const int numtypephi = a_phi.numDataTypes();
-  Vector<Real*>       dataPtrsLph(numtypelph);
-  Vector<const Real*> dataPtrsPhi(numtypephi);
+  if (numtypelph > s_maxDataTypes || numtypephi > s_maxDataTypes)
+    {
+      MayDay::Error("AggStencil::apply - data has more data types than s_maxDataTypes");
+    }
+  Real*       dataPtrsLph[s_maxDataTypes];
+  const Real* dataPtrsPhi[s_maxDataTypes];
   for (int icomp = 0; icomp < a_nco; icomp++)
     {
       int varDst = a_dst + icomp;
@@ -115,10 +119,15 @@ cache(const dstData_t& a_lph) const
 
   m_cacheDst.resize( m_ebstencil.size(), Vector<Real>(a_lph.nComp(), 0.));
   CH_TIME("AggSten::cache");
-  Vector<const Real*> dataPtrsLph(a_lph.numDataTypes());
+  const int numtypelph = a_lph.numDataTypes();
+  if (numtypelph > s_maxDataTypes)
+    {
+      MayDay::Error("AggStencil::cache - data has more data types than s_maxDataTypes");
+    }
+  const Real* dataPtrsLph[s_maxDataTypes];
   for (int ivar = 0; ivar < a_lph.nComp(); ivar++)
     {
-      for (int ivec = 0; ivec < dataPtrsLph.size(); ivec++)
+      for (int ivec = 0; ivec < numtypelph; ivec++)
         {
           dataPtrsLph[ivec] = a_lph.dataPtr(ivec, ivar);
         }
@@ -137,10 +146,15 @@ AggStencil<srcData_t, dstData_t>::
 uncache(dstData_t& a_lph) const
 {
   CH_TIME("AggSten::uncache");
-  Vector<Real*> dataPtrsLph(a_lph.numDataTypes());
+  const int numtypelph = a_lph.numDataTypes();
+  if (numtypelph > s_maxDataTypes)
+    {
+      MayDay::Error("AggStencil::uncache - data has more data types than s_maxDataTypes");
+    }
+  Real* dataPtrsLph[s_maxDataTypes];
   for (int ivar = 0; ivar < a_lph.nComp(); ivar++)
     {
-      for (int ivec = 0; ivec < dataPtrsLph.size(); ivec++)
+      for (int ivec = 0; ivec < numtypelph; ivec++)
         {
           dataPtrsLph[ivec] = a_lph.dataPtr(ivec, ivar);
         }
