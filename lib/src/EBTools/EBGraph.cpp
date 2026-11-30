@@ -143,6 +143,7 @@ void EBGraphImplem::addEmptyIrregularVoFs(const IntVectSet& a_vofsToChange)
           if (m_irregIVS != NULL) delete m_irregIVS;
           if (m_multiIVS != NULL) delete m_multiIVS;
           m_multiIVS = new IntVectSet(DenseIntVectSet(m_region, false));
+          m_hasMultiValued = false;
           m_irregIVS = new IntVectSet(DenseIntVectSet(m_region, false));
           m_graph.define(m_region, 1);
           for (BoxIterator bit(m_region); bit.ok(); ++bit)
@@ -210,6 +211,7 @@ void EBGraphImplem::addFullIrregularVoFs(const IntVectSet& a_vofsToChange,
           if (m_irregIVS != NULL) delete m_irregIVS;
           if (m_multiIVS != NULL) delete m_multiIVS;
           m_multiIVS = new IntVectSet(DenseIntVectSet(m_region, false));
+          m_hasMultiValued = false;
           m_irregIVS = new IntVectSet(DenseIntVectSet(m_region, false));
           m_graph.define(m_region, 1);
           for (BoxIterator bit(m_region); bit.ok(); ++bit)
@@ -307,7 +309,7 @@ IntVectSet EBGraphImplem::getMultiCells(const Box& a_subbox) const
 
 bool EBGraphImplem::isMultiValued(const IntVect& a_iv) const
 {
-  if(m_multiIVS == NULL || !m_multiIVS->contains(a_iv)) return false;
+  if (!m_hasMultiValued || m_multiIVS == NULL || !m_multiIVS->contains(a_iv)) return false;
   return true;
 }
 
@@ -321,6 +323,7 @@ void EBGraphImplem::setToAllRegular()
   if (m_multiIVS != NULL) delete m_multiIVS;
   m_irregIVS = NULL;
   m_multiIVS = NULL;
+  m_hasMultiValued = false;
 }
 
 /*******************************/
@@ -333,6 +336,7 @@ void EBGraphImplem::setToAllCovered()
   if (m_multiIVS != NULL) delete m_multiIVS;
   m_irregIVS = NULL;
   m_multiIVS = NULL;
+  m_hasMultiValued = false;
 }
 
 /*******************************/
@@ -544,6 +548,7 @@ void EBGraphImplem::buildGraph(const BaseFab<int>&      a_regIrregCovered,
   if (m_irregIVS != NULL) delete m_irregIVS;
   if (m_multiIVS != NULL) delete m_multiIVS;
   m_multiIVS = new IntVectSet(DenseIntVectSet(m_region, false));
+  m_hasMultiValued = false;
   m_irregIVS = new IntVectSet(DenseIntVectSet(m_region, false));
   m_graph.define(m_region, 1);
 
@@ -599,6 +604,7 @@ void EBGraphImplem::buildGraph(const BaseFab<int>&      a_regIrregCovered,
       if (m_graph(iv, 0).size() > 1)
         {
           (*m_multiIVS) |= iv;
+          m_hasMultiValued = true;
         }
     }
 
@@ -682,7 +688,7 @@ const ProblemDomain& EBGraphImplem::getDomain() const
 
 /*******************************/
 EBGraphImplem::EBGraphImplem(const Box& a_box)
-  :m_irregIVS(NULL),  m_multiIVS(NULL), m_isMaskBuilt(false)
+  :m_irregIVS(NULL),  m_multiIVS(NULL), m_hasMultiValued(false), m_isMaskBuilt(false)
 {
   define(a_box);
 }
@@ -698,6 +704,7 @@ void EBGraphImplem::define(const Box& a_region)
   if (m_multiIVS != NULL) delete m_multiIVS;
   m_irregIVS = NULL;
   m_multiIVS = NULL;
+  m_hasMultiValued = false;
   m_mask.clear();
   m_isMaskBuilt = false;
   m_isDefined= true;
@@ -712,7 +719,7 @@ void EBGraphImplem::setDomain(const ProblemDomain& a_domain)
 
 /*******************************/
 EBGraphImplem::EBGraphImplem()
-  :m_irregIVS(NULL),  m_multiIVS(NULL)
+  :m_irregIVS(NULL),  m_multiIVS(NULL), m_hasMultiValued(false)
 {
   m_isDefined = false;
   m_isDomainSet = false;
@@ -971,6 +978,7 @@ void EBGraphImplem::linearIn(void*           a_buf,
           if (m_irregIVS != NULL) delete m_irregIVS;
           if (m_multiIVS != NULL) delete m_multiIVS;
           m_multiIVS = new IntVectSet(DenseIntVectSet(m_region, false));
+          m_hasMultiValued = false;
           m_irregIVS = new IntVectSet(DenseIntVectSet(m_region, false));
           m_graph.define(m_region, 1);
         }
@@ -979,7 +987,11 @@ void EBGraphImplem::linearIn(void*           a_buf,
           GraphNode& node = m_graph(bit(), 0);
           node.linearIn(buffer);
           if (node.isIrregular()>0) (*m_irregIVS)|=bit();
-          if (node.size()>1) (*m_multiIVS)|=bit();
+          if (node.size()>1)
+            {
+              (*m_multiIVS)|=bit();
+              m_hasMultiValued = true;
+            }
           int nodeSize = node.linearSize();
           buffer += nodeSize;
           //          linearSize += nodeSize;
@@ -1544,6 +1556,7 @@ void EBGraphImplem::copy(const Box&           a_regionFrom,
       if (m_irregIVS != NULL) delete m_irregIVS;
       if (m_multiIVS != NULL) delete m_multiIVS;
       m_multiIVS = new IntVectSet(DenseIntVectSet(m_region, false));
+      m_hasMultiValued = false;
       m_irregIVS = new IntVectSet(DenseIntVectSet(m_region, false));
       m_graph.define(m_region, 1);
       GraphNode regularNode;
@@ -1563,6 +1576,7 @@ void EBGraphImplem::copy(const Box&           a_regionFrom,
       if (m_irregIVS != NULL) delete m_irregIVS;
       if (m_multiIVS != NULL) delete m_multiIVS;
       m_multiIVS = new IntVectSet(DenseIntVectSet(m_region, false));
+      m_hasMultiValued = false;
       m_irregIVS = new IntVectSet(DenseIntVectSet(m_region, false));
       m_graph.define(m_region, 1);
       GraphNode  coveredNode;
@@ -1611,6 +1625,7 @@ void EBGraphImplem::copy(const Box&           a_regionFrom,
           if (m_irregIVS != NULL) delete m_irregIVS;
           if (m_multiIVS != NULL) delete m_multiIVS;
           m_multiIVS = new IntVectSet(DenseIntVectSet(m_region, false));
+          m_hasMultiValued = false;
           m_irregIVS = new IntVectSet(DenseIntVectSet(m_region, false));
           m_graph.define(m_region, 1);
         }
@@ -1636,6 +1651,7 @@ void EBGraphImplem::copy(const Box&           a_regionFrom,
           {
             m_irregIVS = new IntVectSet(DenseIntVectSet(m_region, false));
             m_multiIVS = new IntVectSet(DenseIntVectSet(m_region, false));
+            m_hasMultiValued = false;
           }
           for (IVSIterator it(ivsInterIrreg); it.ok(); ++it)
             {
@@ -1645,6 +1661,7 @@ void EBGraphImplem::copy(const Box&           a_regionFrom,
                 // did a m_graph copy operation
                 {
                   (*m_multiIVS) |= iv;
+                  m_hasMultiValued = true;
                 }
             }
         }
@@ -1682,6 +1699,7 @@ void EBGraphImplem::coarsenVoFs(const EBGraphImplem& a_fineGraph,
       if (m_irregIVS != NULL) delete m_irregIVS;
       if (m_multiIVS != NULL) delete m_multiIVS;
       m_multiIVS = new IntVectSet(DenseIntVectSet(m_region, false));
+      m_hasMultiValued = false;
       m_irregIVS = new IntVectSet(DenseIntVectSet(m_region, false));
       m_graph.define(m_region, 1);
       for (BoxIterator bit(m_region); bit.ok(); ++bit)
@@ -1723,6 +1741,7 @@ void EBGraphImplem::coarsenVoFs(const EBGraphImplem& a_fineGraph,
                   if (m_graph(bit(), 0).size() > 1)
                     {
                       (*m_multiIVS) |= bit();
+                      m_hasMultiValued = true;
                     }
                 }
             }

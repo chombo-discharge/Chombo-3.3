@@ -1517,6 +1517,7 @@ Vector<RefCountedPtr<EBIndexSpace> > EBIndexSpace::findConnectedComponents(int  
             {
               delete curEBGraph.m_multiIVS;
               curEBGraph.m_multiIVS = NULL;
+              curEBGraph.m_hasMultiValued = false;
             }
           }
         }
@@ -3218,6 +3219,7 @@ Vector<RefCountedPtr<EBIndexSpace> > EBIndexSpace::findConnectedComponentsNew(in
             {
               delete curEBGraph.m_multiIVS;
               curEBGraph.m_multiIVS = NULL;
+              curEBGraph.m_hasMultiValued = false;
             }
           }
         }
