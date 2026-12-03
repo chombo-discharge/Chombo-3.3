@@ -377,6 +377,22 @@ public:
          const Box&               a_validBox);
 
   ///
+  /**
+     As define() above, on a grid with spacing a_dx in each direction. The
+     volume fractions, area fractions and centroids are the same as above. The
+     normals are physical unit normals, and the boundary area is the physical
+     area in units of the physical area of an x-face, the product of the
+     spacings in the other directions. The boundary area divided by a_dx[0] is
+     the physical boundary area per unit cell volume. With the same spacing in
+     every direction, this is the same as define() above.
+  */
+  void
+  define(const EBGraph&           a_graph,
+         const Vector<IrregNode>& a_irregData,
+         const Box&               a_validBox,
+         const RealVect&          a_dx);
+
+  ///
   void
   coarsenVoFs(const EBData&   a_fineEBData,
               const EBGraph&  a_fineGraph,
@@ -466,6 +482,16 @@ public:
   void
   computeNormalsAndBoundaryAreas(const EBGraph& a_graph,
                                  const Box&     a_validRegion);
+
+  ///
+  /**
+     As computeNormalsAndBoundaryAreas() above, on a grid with spacing a_dx in
+     each direction. See PolyGeom::bndryAreaVector().
+  */
+  void
+  computeNormalsAndBoundaryAreas(const EBGraph&  a_graph,
+                                 const Box&      a_validRegion,
+                                 const RealVect& a_dx);
 
   BaseIVFAB<VolData>& getVolData()
   {
