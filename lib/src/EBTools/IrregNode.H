@@ -109,6 +109,30 @@ public:
 
   ///
   /**
+     True when the generator supplies the boundary area and normal of this VoF in m_bndryArea and
+     m_normal. EBData::define then stores them as given, in place of deriving them from the area
+     fractions by the divergence theorem. Generators whose area fractions are not Cartesian, such
+     as r-weighted fractions in axisymmetric coordinates, must supply them, since the derivation
+     holds only for Cartesian fractions. Default false.
+  */
+  bool             m_hasBndryAreaAndNormal;
+
+  ///
+  /**
+     Boundary area of the VoF, in the units EBData stores. Read only when m_hasBndryAreaAndNormal
+     is true.
+  */
+  Real             m_bndryArea;
+
+  ///
+  /**
+     Unit normal of the embedded boundary, pointing into the VoF as EBData's derived normals do.
+     Read only when m_hasBndryAreaAndNormal is true.
+  */
+  RealVect         m_normal;
+
+  ///
+  /**
       helper function for construction.  makes irregular cell
       that has connectivitity and values like a regular cell, this
       a person can modify as the irregular cell requires.  saves
