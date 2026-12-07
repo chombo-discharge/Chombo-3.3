@@ -232,6 +232,27 @@ PolyGeom::bndryArea(const VolIndex& a_vof,
   retval = sqrt(irregArea);
   return retval;;
 }
+/*******************************/
+RealVect
+PolyGeom::bndryAreaVector(const VolIndex& a_vof,
+                          const EBISBox&  a_ebisBox,
+                          const RealVect& a_dx)
+{
+  RealVect retval = RealVect::Zero;
+
+  if (a_ebisBox.isIrregular(a_vof.gridIndex()))
+    {
+      for (int idir = 0; idir < SpaceDim; idir++)
+        {
+          const Real hiArea = a_ebisBox.sumArea(a_vof, idir, Side::Hi);
+          const Real loArea = a_ebisBox.sumArea(a_vof, idir, Side::Lo);
+
+          retval[idir] = (hiArea - loArea)*(a_dx[0]/a_dx[idir]);
+        }
+    }
+
+  return retval;
+}
 /**********************************************/
 Tuple<int, SpaceDim-1>
 PolyGeom::computeTanDirs(int upDir)

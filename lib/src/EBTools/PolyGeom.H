@@ -225,6 +225,23 @@ public:
 
   ///
   /**
+     Return the boundary area vector of the input VoF on a grid with spacing
+     a_dx in each direction. By the divergence theorem, a constant flux has
+     zero divergence over the cell only if the physical boundary area vector
+     is minus the sum of the physical face areas, so component d is the
+     difference of the area fractions on the high and low faces in direction d
+     times the physical area of a d-face. The vector is returned in units of the
+     physical area of an x-face, the product of the spacings in the other
+     directions, so component d is that difference times a_dx[0]/a_dx[d]. With
+     the same spacing in every direction, its length and direction are
+     bndryArea() and normal().
+  */
+  static RealVect bndryAreaVector(const VolIndex& a_vof,
+                                  const EBISBox&  a_ebisBox,
+                                  const RealVect& a_dx);
+
+  ///
+  /**
      Return the inhomogeneous component of the plane
      eqution ni xi = alpha.
      Volume fraction must be positive and <= 1.0

@@ -598,6 +598,46 @@ computeNormalsAndBoundaryAreas(const EBGraph& a_graph,
 
 }
 /*******************************/
+void EBData::
+computeNormalsAndBoundaryAreas(const EBGraph&  a_graph,
+                               const Box&      a_validRegion,
+                               const RealVect& a_dx)
+{
+  EBISBox ebisBox;
+  DataIndex dummydit;
+  ebisBox.define(a_graph, *this, dummydit);
+  BaseIVFAB<VolData>& volData = m_implem->getVolData();
+  if (a_graph.hasIrregular())
+    {
+      IntVectSet ivsIrreg = a_graph.getIrregCells(a_validRegion);
+      for (VoFIterator vofit(ivsIrreg, a_graph); vofit.ok(); ++vofit)
+        {
+          const VolIndex& vof = vofit();
+
+          const RealVect areaVector = PolyGeom::bndryAreaVector(vof, ebisBox, a_dx);
+
+          Real bndryArea = 0.0;
+          for (int idir = 0; idir < SpaceDim; idir++)
+            {
+              bndryArea += areaVector[idir]*areaVector[idir];
+            }
+          bndryArea = sqrt(bndryArea);
+
+          RealVect normal = RealVect::Zero;
+          if (bndryArea > 0.0)
+            {
+              for (int idir = 0; idir < SpaceDim; idir++)
+                {
+                  normal[idir] = areaVector[idir]/bndryArea;
+                }
+            }
+
+          volData(vof,0).m_averageFace.m_bndryArea = bndryArea;
+          volData(vof,0).m_averageFace.m_normal    = normal;
+        }
+    }
+}
+/*******************************/
 void
 EBDataImplem::
 coarsenBoundaryAreaAndNormal(Real&                    a_bndryAreaCoar,
@@ -1183,6 +1223,16 @@ EBData::define(const EBGraph&           a_graph,
 {
   m_implem->define(a_graph, a_irregGraph, a_validBox);
   computeNormalsAndBoundaryAreas(a_graph, a_validBox);
+}
+/************************/
+void
+EBData::define(const EBGraph&           a_graph,
+               const Vector<IrregNode>& a_irregGraph,
+               const Box&               a_validBox,
+               const RealVect&          a_dx)
+{
+  m_implem->define(a_graph, a_irregGraph, a_validBox);
+  computeNormalsAndBoundaryAreas(a_graph, a_validBox, a_dx);
 }
 
 void EBData::
