@@ -153,6 +153,7 @@ public:
   /**
      Define the whole thing from the nodes the graph was built from. Nodes marked
      m_isRegular (regular cells whose coarser cell is multi-valued) are skipped.
+     The boundary areas and normals are not set here; EBData::define sets them.
   */
   void
   define(const EBGraph&           a_graph,
@@ -370,6 +371,8 @@ public:
   /**
      Define the whole thing from the nodes the graph was built from. Nodes marked
      m_isRegular (regular cells whose coarser cell is multi-valued) are skipped.
+     Nodes with m_hasBndryAreaAndNormal set keep the boundary area and normal
+     they supply; the others get them derived from the area fractions.
   */
   void
   define(const EBGraph&           a_graph,
@@ -384,7 +387,8 @@ public:
      area in units of the physical area of an x-face, the product of the
      spacings in the other directions. The boundary area divided by a_dx[0] is
      the physical boundary area per unit cell volume. With the same spacing in
-     every direction, this is the same as define() above.
+     every direction, this is the same as define() above. As there, nodes with
+     m_hasBndryAreaAndNormal set keep the boundary area and normal they supply.
   */
   void
   define(const EBGraph&           a_graph,
