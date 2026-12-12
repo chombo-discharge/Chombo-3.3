@@ -18,7 +18,10 @@
 /*******************************/
 IrregNode::IrregNode()
   : m_isRegular(false),
-    m_coarserNode(-1)
+    m_coarserNode(-1),
+    m_hasBndryAreaAndNormal(false),
+    m_bndryArea(0.0),
+    m_normal(RealVect::Zero)
 {
 }
 /*******************************/

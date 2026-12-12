@@ -1216,6 +1216,32 @@ defineFaceData(const EBGraph& a_graph,
   m_implem->defineFaceData(a_graph, a_validBox);
 }
 /************************/
+namespace
+{
+  /// Store the boundary areas and normals that nodes supply, over those derived from the area fractions.
+  void
+  storeSuppliedBndryAreasAndNormals(BaseIVFAB<VolData>&      a_volData,
+                                    const EBGraph&           a_graph,
+                                    const Vector<IrregNode>& a_irregGraph,
+                                    const Box&               a_validBox)
+  {
+    if (a_graph.hasIrregular())
+      {
+        for (int inode = 0; inode < a_irregGraph.size(); inode++)
+          {
+            const IrregNode& node = a_irregGraph[inode];
+            if (node.m_hasBndryAreaAndNormal && !node.m_isRegular && a_validBox.contains(node.m_cell))
+              {
+                const VolIndex vof(node.m_cell, node.m_cellIndex);
+
+                a_volData(vof, 0).m_averageFace.m_bndryArea = node.m_bndryArea;
+                a_volData(vof, 0).m_averageFace.m_normal    = node.m_normal;
+              }
+          }
+      }
+  }
+}
+/************************/
 void
 EBData::define(const EBGraph&           a_graph,
                const Vector<IrregNode>& a_irregGraph,
@@ -1223,6 +1249,7 @@ EBData::define(const EBGraph&           a_graph,
 {
   m_implem->define(a_graph, a_irregGraph, a_validBox);
   computeNormalsAndBoundaryAreas(a_graph, a_validBox);
+  storeSuppliedBndryAreasAndNormals(m_implem->getVolData(), a_graph, a_irregGraph, a_validBox);
 }
 /************************/
 void
@@ -1233,6 +1260,7 @@ EBData::define(const EBGraph&           a_graph,
 {
   m_implem->define(a_graph, a_irregGraph, a_validBox);
   computeNormalsAndBoundaryAreas(a_graph, a_validBox, a_dx);
+  storeSuppliedBndryAreasAndNormals(m_implem->getVolData(), a_graph, a_irregGraph, a_validBox);
 }
 
 void EBData::
