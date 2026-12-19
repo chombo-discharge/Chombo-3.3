@@ -2878,6 +2878,18 @@ public:
   */
   void redefine(const char* parfile);
 
+  /**
+     Replaces the table with the definitions in a_text, which has the syntax of an input file. The command-line
+     arguments are not appended.
+  */
+  void redefineFromText(const std::string& a_text);
+
+  /**
+     The names of the table entries that have not been queried since they were defined. An entry is queried when a
+     get, query, contains, countval or countname call names it.
+  */
+  static std::vector<std::string> unqueriedNames();
+
   /** Construct an additional ParmParse object sharing the same
     internal table as any other such objects in existence.  If
     prefix is specified, load this string as the code prefix
@@ -3736,6 +3748,9 @@ private:
   PP_String               defname;
   ParmParse::PPType     deftype;
   PP_Array<PP_String>        val;
+
+  // Whether a get, query, contains, countval or countname call has named this entry.
+  mutable bool queried = false;
 
   void dump (std::ostream& os) const;
 };

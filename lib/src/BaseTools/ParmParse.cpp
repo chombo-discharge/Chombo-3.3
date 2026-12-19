@@ -112,6 +112,27 @@ ParmParse::redefine(const char* parfile)
   ppinit(parfile);
 }
 
+void
+ParmParse::redefineFromText(const std::string& a_text)
+{
+  for (PP_ListIterator<PP_entry*> li(table); li; ++li)
+    delete table[li];
+  table.clear();
+  bldTable(a_text.c_str(), a_text.length()+1, table);
+}
+
+std::vector<std::string>
+ParmParse::unqueriedNames()
+{
+  std::vector<std::string> names;
+  for (PP_ListIterator<PP_entry*> li(table); li; ++li)
+  {
+    if (!li()->queried)
+      names.push_back(li()->defname.c_str());
+  }
+  return names;
+}
+
 ParmParse::ParmParse (const char* prefix)
 {
   if (prefix != 0)
@@ -201,7 +222,10 @@ ParmParse::countname (const char* name) const
     int cnt = 0;
     for (PP_ListIterator<PP_entry*> li(table); li; ++li)
        if (ppfound(name,li()->defname,thePrefix))
+       {
+           li()->queried = true;
            cnt++;
+       }
     return cnt;
 }
 
@@ -212,23 +236,22 @@ ParmParse::countname (const char* name) const
 bool
 ParmParse::contains (const char* name) const
 {
+    bool found = false;
     for (PP_ListIterator<PP_entry*> li(table); li; ++li)
     {
        if (ppfound(name,li()->defname,thePrefix))
-           return true;
+       {
+           li()->queried = true;
+           found = true;
+       }
     }
-    return false;
+    return found;
 }
 
 bool
 ParmParse::contains (const std::string& name) const
 {
-    for (PP_ListIterator<PP_entry*> li(table); li; ++li)
-    {
-       if (ppfound(name.c_str(), li()->defname, thePrefix))
-           return true;
-    }
-    return false;
+    return contains(name.c_str());
 }
 
 //
@@ -270,6 +293,16 @@ ParmParse::ppindex (int         n,
         }
         if (n >= 0)
             fnd = 0;
+    }
+    // Every definition of the name counts as queried, so that a definition overridden by a later one is not reported
+    // as unused.
+    if (fnd != 0)
+    {
+        for (PP_ListIterator<PP_entry*> li(table); li; ++li)
+        {
+            if (ppfound(name,li()->defname,thePrefix))
+                li()->queried = true;
+        }
     }
     return fnd;
 }
